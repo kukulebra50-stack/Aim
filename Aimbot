@@ -1,1 +1,111 @@
-aimbot
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local camera = game.Workspace.CurrentCamera
+
+local CORRECT_PASSWORD = "enc-by-saido"
+
+-- Создаем экран
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SaidoMobileUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Кнопка открытия (для мобильных удобнее размер побольше)
+local openButton = Instance.new("TextButton")
+openButton.Size = UDim2.new(0, 120, 0, 50)
+openButton.Position = UDim2.new(0, 10, 0, 10)
+openButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+openButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+openButton.Text = "Меню"
+openButton.Visible = false
+openButton.Parent = screenGui
+
+-- Функция создания окон с адаптацией
+local function createBaseFrame(size)
+    local frame = Instance.new("Frame")
+    frame.Size = size
+    frame.Position = UDim2.new(0.5, 0, 0.5, 0)
+    frame.AnchorPoint = Vector2.new(0.5, 0.5) -- Центрирование
+    frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    frame.Parent = screenGui
+    return frame
+end
+
+-- Окно входа
+local loginFrame = createBaseFrame(UDim2.new(0.8, 0, 0.4, 0))
+
+local passwordBox = Instance.new("TextBox")
+passwordBox.Size = UDim2.new(0.8, 0, 0.3, 0)
+passwordBox.Position = UDim2.new(0.1, 0, 0.2, 0)
+passwordBox.PlaceholderText = "Введите пароль"
+passwordBox.Text = ""
+passwordBox.Parent = loginFrame
+
+local submitButton = Instance.new("TextButton")
+submitButton.Size = UDim2.new(0.6, 0, 0.2, 0)
+submitButton.Position = UDim2.new(0.2, 0, 0.6, 0)
+submitButton.Text = "Войти"
+submitButton.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+submitButton.Parent = loginFrame
+
+-- Главное меню
+local mainFrame = createBaseFrame(UDim2.new(0.8, 0, 0.6, 0))
+mainFrame.Visible = false
+
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.new(0.2, 0, 0.15, 0)
+closeButton.Position = UDim2.new(0.8, 0, 0, 0)
+closeButton.Text = "X"
+closeButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+closeButton.Parent = mainFrame
+
+-- Кнопки функций (универсальный размер)
+local function createButton(name, positionY)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.8, 0, 0.2, 0)
+    btn.Position = UDim2.new(0.1, 0, positionY, 0)
+    btn.Text = name
+    btn.Parent = mainFrame
+    return btn
+end
+
+local fovButton = createButton("FOV 120", 0.2)
+local speedButton = createButton("Speed 50", 0.45)
+local jumpButton = createButton("Jump 100", 0.7)
+
+-- ЛОГИКА
+submitButton.MouseButton1Click:Connect(function()
+    if passwordBox.Text == CORRECT_PASSWORD then
+        loginFrame.Visible = false
+        mainFrame.Visible = true
+    else
+        passwordBox.Text = "Ошибка!"
+        task.wait(1)
+        passwordBox.Text = ""
+    end
+end)
+
+closeButton.MouseButton1Click:Connect(function()
+    mainFrame.Visible = false
+    openButton.Visible = true
+end)
+
+openButton.MouseButton1Click:Connect(function()
+    mainFrame.Visible = true
+    openButton.Visible = false
+end)
+
+-- Функции (те же)
+fovButton.MouseButton1Click:Connect(function()
+    camera.FieldOfView = (camera.FieldOfView == 120) and 70 or 120
+end)
+
+speedButton.MouseButton1Click:Connect(function()
+    local hum = player.Character and player.Character:FindFirstChild("Humanoid")
+    if hum then hum.WalkSpeed = (hum.WalkSpeed == 50) and 16 or 50 end
+end)
+
+jumpButton.MouseButton1Click:Connect(function()
+    local hum = player.Character and player.Character:FindFirstChild("Humanoid")
+    if hum then hum.JumpPower = (hum.JumpPower == 100) and 50 or 100 end
+end)
